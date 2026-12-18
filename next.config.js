@@ -1,36 +1,42 @@
-const path = require("path");
+const BLOG = require("./blog.config");
 
 /**
  * @type {import('next').NextConfig}
  **/
 const nextConfig = {
-  swcMinify: true,
   reactStrictMode: true,
+  // notion-client waits 60-75s on a 429 before retrying
+  staticPageGenerationTimeout: 300,
   images: {
-    domains: [
-      "gravatar.com", 
-      "pbs.twimg.com", 
-      "twemoji.maxcdn.com",
-      "fastly.jsdelivr.net",
-      "gstatic.loli.net"
+    remotePatterns: [
+      { protocol: "https", hostname: "gravatar.com" },
+      { protocol: "https", hostname: "fastly.jsdelivr.net" },
     ],
+  },
+  poweredByHeader: false,
+  async redirects() {
+    return BLOG.externalLink
+      ? [{ source: "/link", destination: BLOG.externalLink, permanent: true }]
+      : [];
   },
   async headers() {
     return [
       {
-        source: "/:path*{/}?",
+        source: "/:path*",
         headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          // Nobody needs to embed this site. A full CSP would also have to
+          // allow every host Notion content can embed, so only set this.
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
           {
             key: "Permissions-Policy",
-            value: "interest-cohort=()",
+            value: "camera=(), microphone=(), geolocation=()",
           },
         ],
       },
     ];
-  },
-  webpack: (config) => {
-    config.resolve.alias["~"] = path.join(__dirname, ".");
-    return config;
   },
 };
 

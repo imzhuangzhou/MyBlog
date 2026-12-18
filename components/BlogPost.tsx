@@ -2,67 +2,52 @@ import { ArrowTopRightOnSquareIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import BLOG from "~/blog.config";
 import formatDate from "~/lib/formatDate";
-import { Post } from "~/types";
+import type { Post } from "~/types";
 
 type Props = {
   post: Post;
 };
 
-type RenderBlogPostArg = {
-  isOuterLink: boolean;
-};
-
-export const BlogPost: React.VFC<Props> = ({ post }) => {
-  const renderBlogPost = ({ isOuterLink }: RenderBlogPostArg) => {
-    return (
-      <article
-        key={post.id}
-        className="mt-2 mb-6 md:mb-8 hover:opacity-90 transition-transform ease-out hover:scale-105"
-      >
-        <header>
-          <div className="flex justify-between items-start mb-2">
-            <div className="flex items-center flex-1">
-              <h2 className="text-lg md:text-xl font-bold text-black dark:text-white cursor-pointer">
-                {post.title}
-              </h2>
-              {isOuterLink && (
-                <ArrowTopRightOnSquareIcon className="mt-[0.5px] ml-1 w-5 min-w-[20px] h-5 text-blue-700 dark:text-blue-400" />
-              )}
-            </div>
-            <time className="text-gray-600 dark:text-gray-400 text-sm ml-4 flex-shrink-0">
-              {formatDate(post?.date?.start_date || post.createdTime, BLOG.lang)}
-            </time>
-          </div>
-        </header>
-        {post?.thumbnail_url && (
-          <img
-            src={post.thumbnail_url}
-            alt={post.title}
-            decoding="async"
-            className="my-3 bg-gray-100 dark:bg-gray-900 rounded-md drop-shadow-md"
+// One row of the post list: title on the left, month and day on the right
+export const BlogPost: React.FC<Props> = ({ post }) => {
+  const date = post.date || post.createdTime;
+  const className = "group flex items-baseline justify-between gap-4 py-3";
+  const content = (
+    <>
+      <span className="text-[15px] text-zinc-800 group-hover:text-black dark:text-zinc-200 dark:group-hover:text-white transition-colors">
+        {post.title}
+        {post.outer_link && (
+          <ArrowTopRightOnSquareIcon
+            aria-hidden
+            className="inline ml-1 w-4 h-4 align-[-2px] text-blue-700 dark:text-blue-400"
           />
         )}
-        <main>
-          <p className="leading-8 text-gray-700 dark:text-gray-300 line-clamp-1 text-base">
-            {post.summary}
-          </p>
-        </main>
-      </article>
-    );
-  };
+      </span>
+      <time
+        dateTime={post.date}
+        className="shrink-0 text-xs tabular-nums text-zinc-500 dark:text-zinc-400"
+      >
+        {formatDate(date, BLOG.lang, { month: "short", day: "numeric" })}
+      </time>
+    </>
+  );
 
-  return post?.outer_link ? (
-    <a
-      href={post.outer_link}
-      target="_blank"
-      rel="noreferrer noopener"
-      aria-label="outer-link"
-    >
-      {renderBlogPost({ isOuterLink: true })}
-    </a>
-  ) : (
-    <Link href={`${BLOG.path}/posts/${post.slug}`}>
-      {renderBlogPost({ isOuterLink: false })}
-    </Link>
+  return (
+    <li className="border-b border-zinc-100 dark:border-zinc-800/70">
+      {post.outer_link ? (
+        <a
+          href={post.outer_link}
+          target="_blank"
+          rel="noreferrer noopener"
+          className={className}
+        >
+          {content}
+        </a>
+      ) : (
+        <Link href={`/posts/${post.slug}`} className={className}>
+          {content}
+        </Link>
+      )}
+    </li>
   );
 };

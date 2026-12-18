@@ -1,43 +1,61 @@
+import { createHash } from "node:crypto";
+import { ArrowUpOnSquareIcon } from "@heroicons/react/24/outline";
 import Image from "next/image";
-import { ExtendedRecordMap } from "notion-types";
 
 import BLOG from "~/blog.config";
-import { Container } from "~/components";
-import { NotionRenderer } from "~/components/Notion";
-import { TagItem } from "~/components/Tag";
+import { Container } from "~/components/Container";
+import { NotionContent } from "~/components/Notion/NotionContent";
+import { PostNav } from "~/components/PostNav";
+import { TagItem } from "~/components/Tag/TagItem";
 import formatDate from "~/lib/formatDate";
-import { Post } from "~/types";
+import { getTwitterShareUrl } from "~/lib/getTwitterShareUrl";
+import { locale } from "~/lib/i18n/lang";
+import type { NotionBlock } from "~/lib/notion/api";
+import { byType } from "~/lib/notion/toPosts";
+import type { Post, PostLink } from "~/types";
 
 type Props = {
-  blockMap: ExtendedRecordMap;
+  blocks: NotionBlock[];
   post: Post;
-  emailHash: string;
-  fullWidth?: boolean;
   onlyContents?: boolean;
-  slug?: string | null;
+  prev?: PostLink | null;
+  next?: PostLink | null;
 };
 
-export const Layout: React.VFC<Props> = ({
-  blockMap,
+export const Layout: React.FC<Props> = ({
+  blocks,
   post,
-  emailHash,
-  slug,
-  fullWidth = false,
   onlyContents = false,
+  prev = null,
+  next = null,
 }) => {
+  const emailHash = createHash("md5").update(BLOG.email).digest("hex");
+
   const renderContents = () => (
     <article className="mt-4 mb-8 md:mt-0">
-      <h1 className="md:text-3xl text-2xl font-bold text-black dark:text-white">
+      <h1 className="md:text-3xl text-2xl font-bold leading-snug tracking-tight text-zinc-900 dark:text-zinc-50">
         {post.title}
       </h1>
-      {post?.type?.[0] !== "Page" && (
-        <nav className="flex items-center mt-5 mb-4 text-gray-500 dark:text-gray-300">
+      {post.type !== "Page" && (
+        <nav className="flex items-center gap-x-3 mt-4 mb-4 text-sm text-zinc-500 dark:text-zinc-400">
           <div className="flex mt-2">
+            {BLOG.showPostAuthor && (
+              <>
+                <a href={BLOG.socialLink || "#"} className="flex">
+                  <Image
+                    alt={BLOG.author}
+                    width={24}
+                    height={24}
+                    src={`https://gravatar.com/avatar/${emailHash}`}
+                    className="rounded-full"
+                  />
+                  <p className="md:block ml-2">{BLOG.author}</p>
+                </a>
+                <span className="block">&nbsp;/&nbsp;</span>
+              </>
+            )}
             <div className="mr-2 md:ml-0">
-              {formatDate(
-                post?.date?.start_date || post.createdTime,
-                BLOG.lang,
-              )}
+              {formatDate(post.date || post.createdTime, BLOG.lang)}
             </div>
           </div>
           {post.tags && (
@@ -49,26 +67,39 @@ export const Layout: React.VFC<Props> = ({
           )}
         </nav>
       )}
-      {blockMap && (
-        <div className="-mt-4 mb-4 notion-ignore-padding-x">
-          <NotionRenderer recordMap={blockMap} />
-        </div>
-      )}
+      <div className="mt-8">
+        <NotionContent blocks={blocks} />
+      </div>
     </article>
   );
   return onlyContents ? (
     renderContents()
   ) : (
-    <Container
-      layout="blog"
-      title={post.title}
-      description={post.summary}
-      date={new Date(post.createdTime).toISOString()}
-      type="article"
-      fullWidth={fullWidth}
-      slug={slug}
-    >
+    <Container title={post.title}>
+      <div className="reading-progress" aria-hidden />
       {renderContents()}
+      <footer className="mt-16 space-y-6">
+        {BLOG.showPostFooter && (
+          <div className="flex justify-end">
+            <a
+              href={getTwitterShareUrl({
+                text: post.title,
+                url: `${BLOG.link}${byType("Page")(post) ? "" : "/posts"}/${
+                  post.slug
+                }`,
+                ...(BLOG.twitterUsername && { via: BLOG.twitterUsername }),
+              })}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-full border border-zinc-300 text-xs text-zinc-600 hover:text-zinc-900 hover:border-zinc-400 dark:border-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:border-zinc-500 transition-colors"
+            >
+              <ArrowUpOnSquareIcon aria-hidden className="w-4 h-4" />
+              {locale.POST.SHARE}
+            </a>
+          </div>
+        )}
+        {byType("Post")(post) && <PostNav prev={prev} next={next} />}
+      </footer>
     </Container>
   );
 };

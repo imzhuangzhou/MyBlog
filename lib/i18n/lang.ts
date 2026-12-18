@@ -3,19 +3,17 @@ import BLOG from "~/blog.config";
 const lang = {
   en: {
     NAV: {
+      THEME: "Toggle dark mode",
       INDEX: "Blog",
-      RSS: "RSS",
-      SEARCH: "Search",
       ABOUT: "About",
     },
-    PAGINATION: {
-      PREV: "Prev",
-      NEXT: "Next",
-    },
     POST: {
-      BACK: "Back",
-      TOP: "Top",
-      SHARE: "Share with Twitter",
+      PLAY: "Play",
+      RANDOM: "Random post",
+      PREV: "Previous",
+      NEXT: "Next",
+      HOME: "Home",
+      SHARE: "Share on X",
       NOTFOUND: "No posts found.",
       SEARCH: "Search Articles",
       SEARCHIN: "Search in",
@@ -23,39 +21,35 @@ const lang = {
   },
   "zh-CN": {
     NAV: {
+      THEME: "切换深色模式",
       INDEX: "博客",
-      RSS: "订阅",
-      SEARCH: "搜索",
       ABOUT: "关于",
     },
-    PAGINATION: {
-      PREV: "上一页",
-      NEXT: "下一页",
-    },
     POST: {
-      BACK: "返回",
-      TOP: "回到顶部",
-      SHARE: "Share with Twitter",
-      NOTFOUND: "No posts found.",
-      SEARCH: "Search Articles",
-      SEARCHIN: "Search in",
+      PLAY: "播放",
+      RANDOM: "随机文章",
+      PREV: "上一篇",
+      NEXT: "下一篇",
+      HOME: "首页",
+      SHARE: "分享到 X",
+      NOTFOUND: "暂无文章",
+      SEARCH: "搜索文章",
+      SEARCHIN: "在当前标签中搜索",
     },
   },
   "zh-HK": {
     NAV: {
+      THEME: "切換深色模式",
       INDEX: "網誌",
-      RSS: "訂閱",
-      SEARCH: "搜尋",
       ABOUT: "關於",
     },
-    PAGINATION: {
-      PREV: "上一頁",
-      NEXT: "下一頁",
-    },
     POST: {
-      BACK: "返回",
-      TOP: "回到頂端",
-      SHARE: "Share with Twitter",
+      PLAY: "播放",
+      RANDOM: "隨機文章",
+      PREV: "上一篇",
+      NEXT: "下一篇",
+      HOME: "首頁",
+      SHARE: "分享到 X",
       NOTFOUND: "No posts found.",
       SEARCH: "Search Articles",
       SEARCHIN: "Search in",
@@ -63,19 +57,17 @@ const lang = {
   },
   "zh-TW": {
     NAV: {
+      THEME: "切換深色模式",
       INDEX: "部落格",
-      RSS: "訂閱",
-      SEARCH: "搜尋",
       ABOUT: "關於",
     },
-    PAGINATION: {
-      PREV: "上一頁",
-      NEXT: "下一頁",
-    },
     POST: {
-      BACK: "返回",
-      TOP: "回到頂端",
-      SHARE: "Share with Twitter",
+      PLAY: "播放",
+      RANDOM: "隨機文章",
+      PREV: "上一篇",
+      NEXT: "下一篇",
+      HOME: "首頁",
+      SHARE: "分享到 X",
       NOTFOUND: "No posts found.",
       SEARCH: "Search Articles",
       SEARCHIN: "Search in",
@@ -83,19 +75,17 @@ const lang = {
   },
   ja: {
     NAV: {
+      THEME: "ダークモードを切り替える",
       INDEX: "Blog",
-      RSS: "RSS",
-      SEARCH: "Search",
       ABOUT: "About",
     },
-    PAGINATION: {
-      PREV: "Prev",
-      NEXT: "Next",
-    },
     POST: {
-      BACK: "Back",
-      TOP: "Top",
-      SHARE: "Twitter でシェアする",
+      PLAY: "再生する",
+      RANDOM: "ランダムに読む",
+      PREV: "前の記事",
+      NEXT: "次の記事",
+      HOME: "ホーム",
+      SHARE: "X でシェアする",
       NOTFOUND: "該当する記事はありません...🙇",
       SEARCH: "記事を検索する",
       SEARCHIN: "",
@@ -103,19 +93,17 @@ const lang = {
   },
   es: {
     NAV: {
+      THEME: "Cambiar modo oscuro",
       INDEX: "Blog",
-      RSS: "RSS",
-      SEARCH: "Buscar",
       ABOUT: "Acerca de mí",
     },
-    PAGINATION: {
+    POST: {
+      PLAY: "Reproducir",
+      RANDOM: "Artículo al azar",
       PREV: "Anterior",
       NEXT: "Siguiente",
-    },
-    POST: {
-      BACK: "Atrás",
-      TOP: "Arriba",
-      SHARE: "Share with Twitter",
+      HOME: "Inicio",
+      SHARE: "Compartir en X",
       NOTFOUND: "No posts found.",
       SEARCH: "Search Articles",
       SEARCHIN: "Search in",
@@ -123,7 +111,7 @@ const lang = {
   },
 } as const;
 
-export const fetchLocaleLang = () => {
+const fetchLocaleLang = () => {
   const s = BLOG.lang.toLowerCase();
   if (s === "zh-cn" || s === "zh-sg") {
     return lang["zh-CN"];
@@ -142,3 +130,6 @@ export const fetchLocaleLang = () => {
   }
   return lang.en;
 };
+
+// UI strings for BLOG.lang; the language is fixed at build time
+export const locale = fetchLocaleLang();

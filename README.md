@@ -17,102 +17,91 @@ This repo is customized based on [craigary/nobelium](https://github.com/craigary
   </a>
 </p>
 
-## Highlights ✨
+## Features
 
-**🚀 &nbsp;Fast and responsive**
-
-- Fast page render and responsive design
-- Fast static generation with efficient compiler
-
-**🤖 &nbsp;Deploy instantly**
-
-- Deploy on Vercel in minutes
-- Incremental regeneration and no need to redeploy after update the content in notion
-
-**🚙 &nbsp;Fully functional**
-
-- Full width page, quick search and tag filter
-- RSS, analytics, web vital... and much more
-
-**🎨 &nbsp;Easy for customization**
-
-- Rich config options, support English & Chinese interface
-- Built with Tailwind CSS, easy for customization
-
-**🕸 &nbsp;Pretty URLs and SEO friendly**
-
-- The sitemap will be updated every your build
-
-**💚 &nbsp;Type Safety**
-
-- The source code is written in TypeScript
+- Write in Notion, publish with Next.js: pages are statically generated and refreshed from Notion every 60 seconds (ISR), so there is no need to redeploy after editing
+- A compact post list grouped by year, with search and tag filter
+- Profile section, dark mode, RSS (`/feed`), sitemap and Open Graph images
+- Previous / next post links at the end of each post, also on the ← / → keys (Esc goes home)
+- A reading progress bar on posts
+- A 🎲 button next to search that opens a random post from the current list
+- Interface in English, Chinese (Simplified / Traditional), Japanese and Spanish
+- Configured from a single file, `blog.config.js`
 
 ## Quick Start
 
-- Star this repo 😉
--
-Duplicate [this Notion template](https://yokinist.notion.site/761c04c4ff6e467188fe67c8a36e20b9?v=0643f1ef640642fbb84032202708336f),
-and share it to the public
+1. Duplicate [this Notion template](https://yokinist.notion.site/761c04c4ff6e467188fe67c8a36e20b9?v=0643f1ef640642fbb84032202708336f) into your workspace
+2. Create an internal integration at [notion.so/profile/integrations](https://www.notion.so/profile/integrations) and copy its secret
+3. Open the database page, choose **⋯ → Connections**, and add the integration so it can read the database
+4. [Fork](https://github.com/yokinist/yokinist.me/fork) this repository
+5. Edit `blog.config.js` (title, author, language, colors, which parts of a post to show, ...)
+6. Deploy on [Vercel](https://vercel.com) with these environment variables:
+   - `NOTION_TOKEN`: the integration secret from step 2
+   - `NOTION_PAGE_ID`: the database ID, the 32 characters after your workspace name in its URL
+7. For CI, add the same `NOTION_TOKEN` as a GitHub Actions secret
 
-- [Fork](https://github.com/yokinist/yokinist.me/fork) this project
-- Customize `blog.config.js`
-- _(Optional)_ You can customize tags in `lib/tags.ts` to match those in your Notion database.
-- _(Optional)_ You can add animation to your profile by specifying the profile image block class in `style/notion.css`
+The database needs the properties `title`, `slug`, `type` (`Post` or `Page`), `status` (`Published` to publish), `date`, `tags`, `summary` and `outer_link`; the template already has them.
 
-<details><summary>How to check the block class？</summary>
-
-![](https://github.com/yokinist/yokinist.me/assets/19779874/16263594-0bce-4899-a76d-a619fd961ab5)
-</details>
-
-- _(Optional)_ Replace `favicon.svg`, and `favicon.ico` in `/public` folder with your own
-- _(Optional)_ You can set redirect custom link to `/link` page in `blog.config.js`
-- Deploy on [Vercel](https://vercel.com), set following environment variables：
-    - `NOTION_PAGE_ID` (Required): The ID of the Notion page you previously shared to the web, usually has 32 digits
-      after your workspace address
-- **That's it!** Easy-peasy?
-
-<details><summary>Wait for a sec, what is Page ID？</summary>
+<details><summary>Where is the page ID?</summary>
   <img src="https://github.com/yokinist/yokinist.me/blob/main/pageid.png?raw=true">
 </details>
 
-## Getting started in developing
+### Optional customization
 
-- Once you have set the environment variables in the Vercel dashboard, run the following
-    - `vercel env pull` (with [Vercel CLI](https://vercel.com/cli))
-    - or `cp .env.sample .env.local` and `insert YOUR_NOTION_PAGE_ID`
+- **Tags**: set a display name and emoji per tag in `tags` of `blog.config.js`. Tags not listed there are shown by their name as-is
+- **Profile**: add a page with the slug `profile` (or set `profileSlug`). It is shown above the post list, and its first image gets an animated frame
+- **`/link`**: redirects to `externalLink`
+- **Analytics**: set `gaMeasurementId` to enable Google Analytics in production
+- **Icons**: replace `favicon.svg` and `apple-touch-icon.png` in `public/`
 
-## Play With Docker
+### OG images
 
-Unofficial, thanks to [@Vaayne](https://github.com/craigary/nobelium/pull/157)'s work!
+Each page gets an Open Graph image drawn by [og-image](https://github.com/yokinist/og-image), a small service on Vercel. `lib/getOGImageURL.ts` builds its URL from the page title and `blog.config.js`:
+
+- `ogImageGenerateURL`: the service. The default, `https://simple-og-image.vercel.app`, is free to use; deploy your own from the og-image repository to change the design
+- `darkBackground` and `lightBackground`: the card's background and text colors
+- `title`: shown as the site title, except on the home page
+- `ogImageLogo`: an `https` image next to the site title, such as `https://github.com/<you>.png`. Leave it empty for none
+- Posts also show their date, formatted for `lang`
+
+For example, a post's image:
 
 ```
-# set env
-export NOTION_PAGE_ID=xxx # your NOTION_PAGE_ID
-export IMAGE=nobelium:latest
-
-# build with docker
-docker build -t ${IMAGE} --build-arg NOTION_PAGE_ID .
-
-# run with docker
-docker run -d --name nobelium -p 3000:3000 -e NOTION_PAGE_ID=${NOTION_PAGE_ID} nobelium:latest
+https://simple-og-image.vercel.app/Hello%20world.png?background=%23040808&foreground=%23ffffff&siteTitle=yokinist.me&date=Oct+15%2C+2026
 ```
 
-## Roadmap
+The service takes more parameters, such as `layout`, `accent` and `description`; see [its README](https://github.com/yokinist/og-image#parameters). Images are cached for a year, so an image changes only when its URL does.
 
-Check out our roadmap [here](https://www.notion.so/craigary/Public-Roadmap-3cfc4d0f0ca642ef8f652673c37add22)
+## Development
 
-- [x] Better SEO
-- [x] Dark mode
-- [x] Open Graph support
-- [x] Switch to react-notion-x
-- [x] Sitemap
-- [ ] ...
+Requires Node.js 20.9 or later (CI uses 24) and Yarn 1.
 
-## Technical details
+```bash
+yarn install
+yarn dev        # http://localhost:8080
+```
 
-- **Generation**: Next.js and Incremental Static Regeneration
-- **Page render**: [react-notion-x](https://github.com/NotionX/react-notion-x)
-- **Style**: Tailwind CSS and `@tailwindcss/jit` compiler
+Copy `.env.example` to `.env.local` and fill in `NOTION_TOKEN` and `NOTION_PAGE_ID` (or run `vercel env pull`). `.env.local` is ignored by git, so the token stays on your machine.
+
+| Command | What it does |
+| --- | --- |
+| `yarn lint` | Biome (lint and format check) |
+| `yarn tsc` | Type check |
+| `yarn test` | Unit tests (`node --test`) |
+| `yarn build` | Production build |
+
+CI runs all of these on every push to `template` and `main`.
+
+## Tech stack
+
+- [Next.js](https://nextjs.org) 16 (App Router, ISR) and React 19
+- The official [Notion API](https://developers.notion.com) (`@notionhq/client`) through [notion-kit](https://github.com/yokinist/notion-kit) ([docs](https://notion-kit-docs.vercel.app)):
+  - [`@yokinist/notion-fetch`](https://www.npmjs.com/package/@yokinist/notion-fetch) fetches the database and pages within Notion's rate limit
+  - [`@yokinist/notion-rsc`](https://www.npmjs.com/package/@yokinist/notion-rsc) renders blocks with server components, with code highlighted by Shiki, math by KaTeX and posts on X by react-tweet
+- Spotify, SoundCloud, YouTube and Instagram players load only when played, so visitors get no third-party cookies until then
+- Files uploaded to Notion are served through `/api/notion/file/[id]` (notion-fetch's `createFileHandler`), which redirects to a fresh signed URL (they expire after an hour), so no image optimization quota is used
+- [Tailwind CSS](https://tailwindcss.com) 4
+- TypeScript and [Biome](https://biomejs.dev)
 
 ## Special Thanks
 

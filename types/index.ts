@@ -1,24 +1,20 @@
 export type PostType = "Post" | "Page";
 
-export type PostStatus = "Idea" | "Published" | "Revise";
-
+// A row of the Notion database, mapped by property name
 export type Post = {
   id: string;
   createdTime: string;
-  fullWidth: boolean;
-  title?: string;
-  slug?: string;
-  outer_link?: string;
-  summary?: string;
+  title: string;
+  slug: string;
+  type?: string;
+  status?: string;
+  date?: string;
   tags?: string[];
-  date: {
-    start_date?: string;
-  };
-  status?: [PostStatus];
-  type?: [PostType];
-  repo_url: string;
-  thumbnail_url: string;
+  summary?: string;
+  outer_link?: string;
 };
+
+export type PostLink = Pick<Post, "title" | "slug">;
 
 export type TagObj = { [key: string]: number };
 
@@ -35,31 +31,22 @@ export type BlogConfig = {
   font: "sans-serif" | "serif";
   lightBackground: `#${string}`;
   darkBackground: `#${string}`;
-  path: string;
   profileSlug: string;
-  since: number;
   sortByDate: boolean;
   showAbout: boolean;
-  showArchive: boolean;
+  showPostAuthor: boolean;
+  showPostFooter: boolean;
   autoCollapsedNavBar: boolean;
   ogImageGenerateURL: string;
+  ogImageLogo: string;
   socialLink: string;
+  twitterUsername: string;
+  tags: Record<string, { name: string; emoji?: string }>;
   seo: {
     keywords: string[];
     googleSiteVerification: string;
   };
-  notionPageId: string;
-  notionAccessToken: string;
-  analytics: {
-    provider: "ga" | "ackee";
-    ackeeConfig: {
-      tracker: string;
-      dataAckeeServer: string;
-      domainId: string;
-    };
-    gaConfig: {
-      measurementId: `G-${string}`;
-    };
-  };
-  isProd: "development" | "preview" | "production";
+  notionPageId: string | undefined;
+  gaMeasurementId: "" | `G-${string}`;
+  isProd: boolean;
 };

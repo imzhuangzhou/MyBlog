@@ -1,17 +1,11 @@
 import { Layout } from "~/layouts/layout";
 
-type Props = Omit<React.ComponentProps<typeof Layout>, "fullWidth">;
+type Props = Pick<React.ComponentProps<typeof Layout>, "post" | "blocks">;
 
-export const Profile: React.VFC<Props> = ({ post, blockMap, emailHash }) => {
+export const Profile: React.FC<Props> = ({ post, blocks }) => {
   return (
-    <div>
-      <Layout
-        blockMap={blockMap}
-        post={post}
-        emailHash={emailHash}
-        fullWidth={false}
-        onlyContents
-      />
+    <div className="profile">
+      <Layout blocks={blocks} post={post} onlyContents />
     </div>
   );
 };

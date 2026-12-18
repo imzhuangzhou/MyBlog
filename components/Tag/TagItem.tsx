@@ -1,26 +1,24 @@
-import classNames from "classnames";
-import { Twemoji } from "components/Twemoji";
+import clsx from "clsx";
 import Link from "next/link";
-import { getTagDataBySlug, isTagSlug } from "~/lib/tags";
+import { Twemoji } from "~/components/Twemoji";
+import { getTagData } from "~/lib/tags";
 
 type Props = {
   tag: string;
 };
 
-export const TagItem: React.VFC<Props> = ({ tag }) => {
-  const tagSlug = isTagSlug(tag) ? tag : undefined;
-  if (!tagSlug) return null;
-  const tagData = getTagDataBySlug(tagSlug);
+export const TagItem: React.FC<Props> = ({ tag }) => {
+  const tagData = getTagData(tag);
   return (
     <Link href={`/tags/${encodeURIComponent(tag)}`}>
-      <div className="flex items-center py-1 px-2 mr-1 text-sm leading-none rounded-full border dark:border-gray-600">
-        {tagData?.emoji && <Twemoji emoji={tagData.emoji} size={16} />}
+      <div className="flex items-center py-1 px-2.5 mr-1 text-xs leading-none rounded-full border border-zinc-300 text-zinc-600 hover:text-zinc-900 hover:border-zinc-400 dark:border-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:border-zinc-500 transition-colors">
+        {tagData.emoji && <Twemoji emoji={tagData.emoji} size={16} />}
         <p
-          className={classNames({
-            "ml-1": !!tagData?.emoji,
+          className={clsx({
+            "ml-1": !!tagData.emoji,
           })}
         >
-          {tagData?.name ?? tag}
+          {tagData.name}
         </p>
       </div>
     </Link>

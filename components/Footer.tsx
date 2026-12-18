@@ -1,24 +1,11 @@
-import classNames from "classnames";
 import BLOG from "~/blog.config";
 
-type Props = { fullWidth?: boolean };
-
-export const Footer: React.VFC<Props> = ({ fullWidth }) => {
+export const Footer: React.FC = () => {
   return (
-    <div
-      className={classNames(
-        "mt-6 flex-shrink-0 m-auto w-full text-gray-500 dark:text-gray-400 transition-all",
-        {
-          "px-4 md:px-24": fullWidth,
-          "max-w-2xl px-4": !fullWidth,
-        },
-      )}
-    >
-      <hr className="border-gray-200 dark:border-gray-600" />
-      <div className="my-4 text-sm leading-6">
-        <div className="flex justify-center align-baseline">
-          <p>© {BLOG.author}</p>
-        </div>
+    <div className="mt-16 shrink-0 m-auto w-full max-w-2xl px-4 text-zinc-500 dark:text-zinc-400">
+      <hr className="border-zinc-200 dark:border-zinc-800" />
+      <div className="flex justify-center my-6 text-xs">
+        <p>© {BLOG.author}</p>
       </div>
     </div>
   );

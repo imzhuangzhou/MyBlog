@@ -1,24 +1,42 @@
 const BLOG = require("./blog.config");
-const { fontFamily } = require("tailwindcss/defaultTheme");
 const CJK = require("./lib/cjk");
+// CJK fonts installed on each OS, so no web font has to be downloaded
+const systemSansCJK = {
+  JP: [
+    '"Hiragino Kaku Gothic ProN"',
+    '"Hiragino Sans"',
+    '"Yu Gothic UI"',
+    "Meiryo",
+  ],
+  SC: ['"PingFang SC"', '"Microsoft YaHei"'],
+  TC: ['"PingFang TC"', '"Microsoft JhengHei"'],
+  KR: ['"Apple SD Gothic Neo"', '"Malgun Gothic"'],
+};
+const systemSerifCJK = {
+  JP: ['"Hiragino Mincho ProN"', '"Yu Mincho"'],
+  SC: ['"Songti SC"', "SimSun"],
+  TC: ['"Songti TC"', "PMingLiU"],
+  KR: ['"AppleMyungjo"', "Batang"],
+};
 const fontSansCJK = !CJK()
   ? []
-  : [`"Noto Sans CJK ${CJK()}"`, `"Noto Sans ${CJK()}"`];
+  : [
+      ...systemSansCJK[CJK()],
+      `"Noto Sans CJK ${CJK()}"`,
+      `"Noto Sans ${CJK()}"`,
+    ];
 const fontSerifCJK = !CJK()
   ? []
-  : [`"Noto Serif CJK ${CJK()}"`, `"Noto Serif ${CJK()}"`];
+  : [
+      ...systemSerifCJK[CJK()],
+      `"Noto Serif CJK ${CJK()}"`,
+      `"Noto Serif ${CJK()}"`,
+    ];
 
 /**
- * @type {import('@types/tailwindcss/tailwind-config').TailwindConfig}
+ * @type {import('tailwindcss').Config}
  */
 const tailwindConfig = {
-  content: [
-    "./pages/**/*.{js,ts,jsx,tsx}",
-    "./components/**/*.{js,ts,jsx,tsx}",
-    "./layouts/**/*.{js,ts,jsx,tsx}",
-  ],
-  mode: "jit",
-  darkMode: "class",
   theme: {
     extend: {
       colors: {
@@ -30,21 +48,29 @@ const tailwindConfig = {
         },
       },
       fontFamily: {
-        sans: ['"IBM Plex Sans"', ...fontFamily.sans, ...fontSansCJK],
-        serif: ['"Source Serif"', ...fontFamily.serif, ...fontSerifCJK],
-        noEmoji: [
-          '"IBM Plex Sans"',
+        sans: [
+          "var(--font-latin-sans)",
           "ui-sans-serif",
           "system-ui",
-          "-apple-system",
-          "BlinkMacSystemFont",
           "sans-serif",
+          '"Apple Color Emoji"',
+          '"Segoe UI Emoji"',
+          '"Segoe UI Symbol"',
+          '"Noto Color Emoji"',
+          ...fontSansCJK,
+        ],
+        serif: [
+          "var(--font-latin-serif)",
+          "ui-serif",
+          "Georgia",
+          "Cambria",
+          '"Times New Roman"',
+          "Times",
+          "serif",
+          ...fontSerifCJK,
         ],
       },
     },
-  },
-  variants: {
-    extend: {},
   },
   plugins: [],
 };

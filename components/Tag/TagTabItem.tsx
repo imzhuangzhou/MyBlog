@@ -1,8 +1,7 @@
-import classNames from "classnames";
-import { Twemoji } from "components/Twemoji";
+import clsx from "clsx";
 import Link from "next/link";
-import { useMemo } from "react";
-import { getTagDataBySlug, isTagSlug } from "~/lib/tags";
+import { Twemoji } from "~/components/Twemoji";
+import { getTagData } from "~/lib/tags";
 
 type Props =
   | {
@@ -16,46 +15,33 @@ type Props =
       root: boolean;
     };
 
-export const TagTabItem: React.VFC<Props> = ({ tagKey, selected, ...rest }) => {
-  const tagSlug = isTagSlug(tagKey) ? tagKey : undefined;
-  
-  const linkUrl = useMemo(() => {
-    if (!tagSlug || selected || !("count" in rest)) {
-      return "/";
-    }
-    return `/tags/${encodeURIComponent(tagSlug)}`;
-  }, [rest, selected, tagSlug]);
-
-  if (!tagSlug) return null;
-
-  const tagData = getTagDataBySlug(tagSlug);
+export const TagTabItem: React.FC<Props> = ({ tagKey, selected, ...rest }) => {
+  const linkUrl =
+    selected || !("count" in rest)
+      ? "/"
+      : `/tags/${encodeURIComponent(tagKey)}`;
+  const tagData = getTagData(tagKey);
   return (
-    <li
-      className={classNames(
-        "mr-3 font-bold whitespace-nowrap rounded-lg min-w-max block",
-        {
-          "text-gray-400 border-gray-100 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-700 hover:bg-gray-100":
-            !selected,
-          "bg-gray-200 text-gray-700 dark:text-night": selected,
-        },
-      )}
-    >
+    <li className="block min-w-max whitespace-nowrap">
       <Link
         href={linkUrl}
         scroll={false}
-        className="flex items-center py-2 px-4"
-        passHref
+        aria-current={selected ? "page" : undefined}
+        className={clsx(
+          "flex items-center gap-1.5 py-1 px-3 rounded-full text-sm transition-colors",
+          {
+            "bg-zinc-900 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-900":
+              selected,
+            "text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800":
+              !selected,
+          },
+        )}
       >
-        {tagData?.emoji && <Twemoji emoji={tagData.emoji} size={20} />}
-        <span
-          className={classNames({
-            "ml-2": !!tagData?.emoji,
-          })}
-        >
-          {"count" in rest
-            ? `${tagData?.name ?? tagKey} (${rest.count})`
-            : `${tagData?.name ?? tagKey}`}
-        </span>
+        {tagData.emoji && <Twemoji emoji={tagData.emoji} size={16} />}
+        <span>{tagData.name}</span>
+        {"count" in rest && (
+          <span className="text-xs tabular-nums">{rest.count}</span>
+        )}
       </Link>
     </li>
   );

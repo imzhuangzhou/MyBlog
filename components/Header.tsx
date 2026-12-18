@@ -1,61 +1,55 @@
+"use client";
+
 import { MoonIcon, SunIcon } from "@heroicons/react/20/solid";
-import classNames from "classnames";
-import { useTheme } from "next-themes";
+import clsx from "clsx";
 import Link from "next/link";
-import { useRouter } from "next/router";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useRef } from "react";
 import BLOG from "~/blog.config";
-import { fetchLocaleLang } from "~/lib/i18n/lang";
+import { locale } from "~/lib/i18n/lang";
+import { toggleTheme } from "~/lib/theme";
 import { Twemoji } from "./Twemoji";
 
-const locale = fetchLocaleLang();
 const links = [
-  { id: 1, name: locale.NAV.INDEX, to: BLOG.path || "/", show: true },
+  { id: 1, name: locale.NAV.INDEX, to: "/", show: true },
   { id: 2, name: locale.NAV.ABOUT, to: "/about", show: BLOG.showAbout },
-  // { id: 4, name: locale.NAV.RSS, to: '/feed', show: true },
 ];
 
-const NavBar: React.VFC = () => {
-  const router = useRouter();
-  const { theme, setTheme } = useTheme();
-  const activeNav = useMemo(() => {
-    if (router.asPath === links[0].to) return links[0].to;
-    if (router.asPath === links[1].to) return links[1].to;
-    return links[0].to;
-  }, [router]);
+const NavBar: React.FC = () => {
+  const pathname = usePathname();
+  const activeNav = pathname === links[1].to ? links[1].to : links[0].to;
 
   return (
-    <div className="flex-shrink-0">
+    <div className="shrink-0">
       <ul className="flex flex-row items-center">
         {links.map(
           (link) =>
             link.show && (
-              <li
-                key={link.id}
-                className={classNames(
-                  "block ml-4 text-black dark:text-gray-50 nav",
-                  {
-                    "border-b-2 border-blue-700 dark:border-blue-400":
-                      link.to === activeNav,
-                  },
-                )}
-              >
-                <Link href={link.to}>{link.name}</Link>
+              <li key={link.id} className="block ml-5 text-sm">
+                <Link
+                  href={link.to}
+                  className={clsx("transition-colors", {
+                    "text-zinc-900 dark:text-zinc-100": link.to === activeNav,
+                    "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100":
+                      link.to !== activeNav,
+                  })}
+                >
+                  {link.name}
+                </Link>
               </li>
             ),
         )}
-        <li className="ml-4">
+        <li className="ml-3">
           <button
-            className="group block p-1 bg-night hover:bg-day dark:bg-day dark:hover:bg-night rounded-full transition-all duration-300"
-            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-            aria-label="toggle Dark Mode"
+            className="block p-1.5 rounded-full text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            onClick={toggleTheme}
+            aria-label={locale.NAV.THEME}
+            title={locale.NAV.THEME}
             type="button"
           >
-            {theme === "light" ? (
-              <MoonIcon className="w-5 h-5 text-day group-hover:text-night" />
-            ) : (
-              <SunIcon className="w-5 h-5 text-night group-hover:text-day" />
-            )}
+            {/* Picked by the dark class on <html> */}
+            <MoonIcon aria-hidden className="w-5 h-5 dark:hidden" />
+            <SunIcon aria-hidden className="w-5 h-5 hidden dark:block" />
           </button>
         </li>
       </ul>
@@ -65,10 +59,9 @@ const NavBar: React.VFC = () => {
 
 type HeaderProps = {
   navBarTitle: string | null;
-  fullWidth?: boolean;
 };
 
-export const Header: React.VFC<HeaderProps> = ({ navBarTitle, fullWidth }) => {
+export const Header: React.FC<HeaderProps> = ({ navBarTitle }) => {
   const navRef = useRef<HTMLDivElement>(null);
   const sentinalRef = useRef<HTMLDivElement>(null);
 
@@ -87,7 +80,6 @@ export const Header: React.VFC<HeaderProps> = ({ navBarTitle, fullWidth }) => {
   useEffect(() => {
     const obvserver = new window.IntersectionObserver(handler);
     if (sentinalRef?.current) obvserver.observe(sentinalRef.current);
-    // Don't touch this, I have no idea how it works XD
     return () => {
       if (sentinalRef?.current) obvserver.unobserve(sentinalRef.current);
     };
@@ -97,13 +89,7 @@ export const Header: React.VFC<HeaderProps> = ({ navBarTitle, fullWidth }) => {
     <>
       <div className="h-4 md:h-12" ref={sentinalRef} />
       <div
-        className={classNames(
-          "sticky-nav m-auto w-full h-6 flex flex-row justify-between items-center mb-2 md:mb-12 py-8 bg-opacity-60",
-          {
-            "px-4 md:px-24": fullWidth,
-            "max-w-2xl px-4": !fullWidth,
-          },
-        )}
+        className="sticky-nav m-auto w-full max-w-2xl h-6 flex flex-row justify-between items-center mb-2 md:mb-12 py-8 px-4"
         id="sticky-nav"
         ref={navRef}
       >
