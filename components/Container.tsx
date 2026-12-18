@@ -16,7 +16,7 @@ export const Container: React.FC<Props> = ({ children, title }) => (
       "font-sans": BLOG.font !== "serif",
     })}
   >
-    <Header navBarTitle={title ?? BLOG.title} />
+    <Header navBarTitle={title ?? null} />
     <main className="m-auto grow w-full max-w-2xl px-4">{children}</main>
     <Footer />
   </div>

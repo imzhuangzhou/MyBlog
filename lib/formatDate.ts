@@ -8,7 +8,7 @@ export default function formatDate(
   },
 ) {
   const d = new Date(date);
-  const res = d.toLocaleDateString(local, options);
+  const res = d.toLocaleDateString(local, { timeZone: "UTC", ...options });
   return local.slice(0, 2).toLowerCase() === "zh"
     ? res.replace("年", " 年 ").replace("月", " 月 ").replace("日", " 日")
     : res;
