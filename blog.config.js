@@ -6,7 +6,7 @@ const BLOG = {
   title: "jingzhang's blog",
   author: "jingzhang",
   email: "imjingzhang@qq.com",
-  link: "https://jing.zz.cd",
+  link: "https://jing.is-a.dev",
   externalLink: "",
   repository: "https://github.com/imzhuangzhou/MyBlog",
   description: "莫鉴于流水，而鉴于止水",
