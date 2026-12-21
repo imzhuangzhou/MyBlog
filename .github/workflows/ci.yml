@@ -8,10 +8,8 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
-    env:
-      # The demo database, so the build is checked against real Notion data
-      NOTION_PAGE_ID: 761c04c4ff6e467188fe67c8a36e20b9
-      NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,4 +20,10 @@ jobs:
       - run: yarn biome ci .
       - run: yarn tsc
       - run: yarn test
-      - run: yarn build
+      # Fork pull requests cannot access the private Notion database.
+      - name: Build with the blog database
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          NOTION_PAGE_ID: ${{ secrets.NOTION_PAGE_ID }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: yarn build
